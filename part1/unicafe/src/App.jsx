@@ -2,6 +2,8 @@ import { useState } from 'react'
 
 const Button = ({onClick, text}) => <button onClick={onClick}>{text}</button>
 
+const StatisticLine = ({text, value}) => <p>{text} {value}</p>
+
 const Statistics = (props) => {
   const total = computeTotal(props)
   if (total === 0) {
@@ -15,12 +17,12 @@ const Statistics = (props) => {
 
   return (
     <div>
-      <p>good {props.good}</p>
-      <p>neutral {props.neutral}</p>
-      <p>bad {props.bad}</p>
-      <p>total {total}</p>
-      <p>avg {avg}</p>
-      <p>positive {positive}%</p>
+      <StatisticLine text='good' value={props.good}/>
+      <StatisticLine text='neutral' value={props.neutral}/>
+      <StatisticLine text='bad' value={props.bad}/>
+      <StatisticLine text='total' value={total}/>
+      <StatisticLine text='average' value={avg}/>
+      <StatisticLine text='positive' value={`${positive}%`}/>
     </div>
   )
 }
