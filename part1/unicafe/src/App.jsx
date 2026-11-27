@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 const Button = ({onClick, text}) => <button onClick={onClick}>{text}</button>
 
-const DisplayCounts = (props) => {
+const Statistics = (props) => {
   const total = computeTotal(props)
   const avg = total === 0 ? 0 : computeAvg(props, total)
   const positive = total === 0 ? 0 : computePositive(props.good, total)
@@ -44,7 +44,7 @@ const App = () => {
       <Button onClick={handleNeutral} text='neutral'/>
       <Button onClick={handleBad} text='bad'/>
       <h1>statistics</h1>
-      <DisplayCounts good={good} neutral={neutral} bad={bad}/>
+      <Statistics good={good} neutral={neutral} bad={bad}/>
     </div>
   )
 }
