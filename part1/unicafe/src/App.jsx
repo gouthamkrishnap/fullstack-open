@@ -4,8 +4,15 @@ const Button = ({onClick, text}) => <button onClick={onClick}>{text}</button>
 
 const Statistics = (props) => {
   const total = computeTotal(props)
-  const avg = total === 0 ? 0 : computeAvg(props, total)
-  const positive = total === 0 ? 0 : computePositive(props.good, total)
+  if (total === 0) {
+    return (
+      <p>No feedback given</p>
+    )
+  }
+
+  const avg = computeAvg(props, total)
+  const positive = computePositive(props.good, total)
+
   return (
     <div>
       <p>good {props.good}</p>
