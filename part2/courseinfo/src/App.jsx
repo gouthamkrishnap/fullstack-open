@@ -16,13 +16,7 @@ const Total = ({parts}) => {
   )
 }
 
-const computeTotal = (parts) => {
-  let total = 0
-  parts.forEach(part => {
-    total += part.exercises
-  })
-  return total
-}
+const computeTotal = (parts) => parts.reduce((s, p) => s+p.exercises,0)
 
 const Course = ({course}) => {
   return (
