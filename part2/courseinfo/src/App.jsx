@@ -10,11 +10,26 @@ const Content = ({parts}) => {
 
 const Part = ({part}) => <li> {part.name} {part.exercises} </li>
 
+const Total = ({parts}) => {
+  return (
+    <p>total of {computeTotal(parts)} exercises</p>
+  )
+}
+
+const computeTotal = (parts) => {
+  let total = 0
+  parts.forEach(part => {
+    total += part.exercises
+  })
+  return total
+}
+
 const Course = ({course}) => {
   return (
     <div>
       <Header name={course.name}/> 
       <Content parts={course.parts}/>
+      <Total parts={course.parts}/>
     </div>
   )
 }
