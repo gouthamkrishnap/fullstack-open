@@ -13,6 +13,11 @@ const App = () => {
   const addPerson = (event) => {
     event.preventDefault()
 
+    if (persons.some(person => person.name === newName)) {
+      alert(`${newName} is already added to phonebook`)
+      return
+    }
+
     const newObject = { name: newName }
     setPersons(persons.concat(newObject))
     setNewName("")
