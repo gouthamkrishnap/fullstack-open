@@ -44,11 +44,15 @@ const App = () => {
     const newObject = { 
       name: newName,
       number: newNumber,
-      id: persons.length + 1,
     }
-    setPersons(persons.concat(newObject))
-    setNewName("")
-    setNewNumber("")
+    
+    axios
+      .post('http://localhost:3001/persons', newObject)
+      .then(response => {
+        setPersons(persons.concat(response.data))
+        setNewName("")
+        setNewNumber("")
+      })
   }
 
   return (
