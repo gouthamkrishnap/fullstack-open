@@ -32,17 +32,33 @@ const App = () => {
   const addPerson = (event) => {
     event.preventDefault()
 
-    if (persons.some(person => person.name === newName)) {
-      alert(`${newName} is already added to phonebook`)
-      return
-    }
-
     const newObject = { 
       name: newName,
       number: newNumber,
     }
+
+    if (persons.some(person => person.name === newName)) {
+      const confirmation = confirm(`${newName} is already added to phonebook, replace the old number With a new one?`)
+      
+      if(confirmation){
+        const p = persons.find(person => person.name === newName)
+        phoneBookServices
+          .update(newObject, p.id)
+          .then(data => {
+            setPersons(prevPersons => 
+              prevPersons.map(person => 
+                person.id === p.id ? data : person
+              )
+            )
+            setNewName('')
+            setNewNumber('')
+          })
+      }
+      return
+    }
+
     phoneBookServices
-      .create(newObject)
+    .create(newObject)
       .then(data => {
         setPersons(persons.concat(data))
         setNewName("")
