@@ -50,6 +50,22 @@ const App = () => {
       })
   }
 
+  const deletePerson = (id) => {
+    const name = persons.find(person => person.id === id).name
+    const confirmation = confirm(`Delete ${name}?`)
+
+    if(confirmation){
+      phoneBookServices
+        .remove(id)
+        .then(() => {
+          setPersons( prevPersons => 
+            prevPersons.filter(person => 
+              person.id !== id
+          ))
+      })
+    }
+  }
+
   return (
     <div>
       <h2>Phonebook</h2>
@@ -63,7 +79,11 @@ const App = () => {
         handleNumberChange={handleNumberChange}
       />
       <h2>Numbers</h2>
-      <Persons persons={persons} newSearch={newSearch}/>
+      <Persons 
+        persons={persons}
+        newSearch={newSearch}
+        deletePerson={deletePerson}
+      />
     </div>
   )
 }
