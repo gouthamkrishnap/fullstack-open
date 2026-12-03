@@ -24,6 +24,11 @@
       "name": "test1",
       "number": "111111",
       "id": "dqh801dbtzo"
+    },
+    {
+      "name": "test2",
+      "number": "222222",
+      "id": "wOOG5VoRXMU"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

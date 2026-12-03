@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
 import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
+import phoneBookServices from './services/persons'
 
 const App = () => {
   const [persons, setPersons] = useState([]) 
@@ -11,14 +11,10 @@ const App = () => {
   const [newSearch, setNewSearch] = useState('')
 
   const hook = () => {
-    const handleFirstFetch = (response) => {
-      setPersons(response.data)
-    }
-  
-    const promise = axios.get('http://localhost:3001/persons')
-    promise.then(handleFirstFetch)
+    phoneBookServices
+      .getAll()
+      .then(initialData => setPersons(initialData))
   }
-
   useEffect(hook, [])
 
   const handleNameChange = (event) => {
@@ -45,11 +41,10 @@ const App = () => {
       name: newName,
       number: newNumber,
     }
-    
-    axios
-      .post('http://localhost:3001/persons', newObject)
-      .then(response => {
-        setPersons(persons.concat(response.data))
+    phoneBookServices
+      .create(newObject)
+      .then(data => {
+        setPersons(persons.concat(data))
         setNewName("")
         setNewNumber("")
       })
