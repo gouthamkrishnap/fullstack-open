@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
+import Notification from './components/Notification'
 import phoneBookServices from './services/persons'
 
 const App = () => {
@@ -9,6 +10,7 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [newSearch, setNewSearch] = useState('')
+  const [newMessage, setNewMessage] = useState(null)
 
   const hook = () => {
     phoneBookServices
@@ -52,6 +54,10 @@ const App = () => {
             )
             setNewName('')
             setNewNumber('')
+            setNewMessage(`number changed for ${p.name}`)
+            setTimeout(() => {
+              setNewMessage(null)
+            }, 5000);
           })
       }
       return
@@ -63,6 +69,10 @@ const App = () => {
         setPersons(persons.concat(data))
         setNewName("")
         setNewNumber("")
+        setNewMessage(`Added ${data.name}`)
+        setTimeout(() => {
+          setNewMessage(null)
+        }, 5000)
       })
   }
 
@@ -85,6 +95,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={newMessage}/>
       <Filter newSearch={newSearch} handleSearch={handleSearch}/>
       <h2>add a new</h2>
       <PersonForm 

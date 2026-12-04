@@ -18,7 +18,12 @@
     {
       "name": "hi",
       "number": "2222",
-      "id": "E6tyV8KytgE"
+      "id": "xVW4Xs_G9Bs"
+    },
+    {
+      "name": "test1",
+      "number": "1111",
+      "id": "DBKkwHHqT_4"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
