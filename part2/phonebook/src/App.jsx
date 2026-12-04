@@ -11,6 +11,7 @@ const App = () => {
   const [newNumber, setNewNumber] = useState('')
   const [newSearch, setNewSearch] = useState('')
   const [newMessage, setNewMessage] = useState(null)
+  const [newError, setNewError] = useState(null)
 
   const hook = () => {
     phoneBookServices
@@ -54,10 +55,24 @@ const App = () => {
             )
             setNewName('')
             setNewNumber('')
+            setNewError(null)
             setNewMessage(`number changed for ${p.name}`)
             setTimeout(() => {
               setNewMessage(null)
             }, 5000);
+          })
+          .catch(() => {
+            setNewMessage(null)
+            setNewError(
+              `Information of ${p.name} has already been removed from server`
+            )
+            setTimeout(() => {
+              setNewError(null)
+            }, 5000)
+
+            setPersons(prevPersons => 
+              prevPersons.filter(person => person.id !== p.id)
+            )
           })
       }
       return
@@ -69,6 +84,7 @@ const App = () => {
         setPersons(persons.concat(data))
         setNewName("")
         setNewNumber("")
+        setNewError(null)
         setNewMessage(`Added ${data.name}`)
         setTimeout(() => {
           setNewMessage(null)
@@ -88,14 +104,24 @@ const App = () => {
             prevPersons.filter(person => 
               person.id !== id
           ))
-      })
+        })
+        .catch(() => {
+          setNewMessage(null)
+          setNewError(`Information of ${name} has already been removed from server`)
+          setTimeout(() => {
+            setNewError(null)
+          }, 5000)
+          setPersons(prevPersons =>
+            prevPersons.filter(person => person.id !== id)
+          )
+        })
     }
   }
 
   return (
     <div>
       <h2>Phonebook</h2>
-      <Notification message={newMessage}/>
+      <Notification message={newMessage} error={newError}/>
       <Filter newSearch={newSearch} handleSearch={handleSearch}/>
       <h2>add a new</h2>
       <PersonForm 

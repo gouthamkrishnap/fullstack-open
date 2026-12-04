@@ -1,12 +1,11 @@
-const Notification = ({message}) => {
-	if(message === null){
-		return null
-	}
-	return (
-		<div className="notificationMsg">
-			{message}
-		</div>
-	)
+const Notification = ({ message, error }) => {
+  if(message){
+      return <div className="message"> {message} </div>
+  }
+  if(error){
+    return <div className="error"> {error} </div>
+  }
+	return null
 }
 
 export default Notification
