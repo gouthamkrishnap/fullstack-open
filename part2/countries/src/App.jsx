@@ -6,6 +6,7 @@ import Result from './components/Result'
 const App = () => {
 	const [newValue, setNewValue] = useState("")
 	const [countries, setCountries] = useState([])
+	const [selectedCountry, setSelectedCountry] = useState(null)
 
 	useEffect(() => {
 		axios
@@ -24,12 +25,18 @@ const App = () => {
 
 	const handleValueChange = (event) => {
 		setNewValue(event.target.value)
+		setSelectedCountry(null)
 	}
 
 	return (
 		<div>
 			<Find value={newValue} handle={handleValueChange}/>
-			<Result result={filteredCountries} message={message}/>
+			<Result 
+				result={filteredCountries} 
+				message={message}
+				selectedCountry={selectedCountry}
+				setSelectedCountry={setSelectedCountry}
+			/>
 		</div>
 	)
 }
