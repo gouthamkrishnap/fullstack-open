@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
 import Find from './components/Find'
 import Result from './components/Result'
+import countryService from './services/countries'
 
 const App = () => {
 	const [newValue, setNewValue] = useState("")
@@ -9,9 +9,7 @@ const App = () => {
 	const [selectedCountry, setSelectedCountry] = useState(null)
 
 	useEffect(() => {
-		axios
-			.get('https://studies.cs.helsinki.fi/restcountries/api/all')
-			.then(response => setCountries(response.data))
+		countryService.getAll().then(data => setCountries(data))
 	}, [])
 
 	const filteredCountries = countries.filter(country => 

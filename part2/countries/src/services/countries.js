@@ -2,12 +2,8 @@ import axios from 'axios'
 
 const baseUrl = 'https://studies.cs.helsinki.fi/restcountries/api/all'
 
-const getAll = (value) => {
-	return (
-		axios
-			.get(`${baseUrl}/${value}`)
-			.then(response => response.name)
-	)
+const getAll = () => {
+  return axios.get(baseUrl).then(response => response.data)
 }
 
-export default {getAll}
+export default { getAll }
