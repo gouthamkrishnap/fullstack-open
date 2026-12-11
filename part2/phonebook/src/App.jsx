@@ -47,49 +47,56 @@ const App = () => {
         const p = persons.find(person => person.name === newName)
         phoneBookServices
           .update(newObject, p.id)
-          .then(data => {
-            setPersons(prevPersons => 
-              prevPersons.map(person => 
-                person.id === p.id ? data : person
+            .then(data => {
+              setPersons(prevPersons => 
+                prevPersons.map(person => 
+                  person.id === p.id ? data : person
+                )
               )
-            )
-            setNewName('')
-            setNewNumber('')
-            setNewError(null)
-            setNewMessage(`number changed for ${p.name}`)
-            setTimeout(() => {
-              setNewMessage(null)
-            }, 5000);
-          })
-          .catch(() => {
-            setNewMessage(null)
-            setNewError(
-              `Information of ${p.name} has already been removed from server`
-            )
-            setTimeout(() => {
+              setNewName('')
+              setNewNumber('')
               setNewError(null)
-            }, 5000)
+              setNewMessage(`number changed for ${p.name}`)
+              setTimeout(() => {
+                setNewMessage(null)
+              }, 5000);
+            })
+            .catch(() => {
+              setNewMessage(null)
+              setNewError(
+                `Information of ${p.name} has already been removed from server`
+              )
+              setTimeout(() => {
+                setNewError(null)
+              }, 5000)
 
-            setPersons(prevPersons => 
-              prevPersons.filter(person => person.id !== p.id)
-            )
-          })
+              setPersons(prevPersons => 
+                prevPersons.filter(person => person.id !== p.id)
+              )
+            })
       }
       return
     }
 
     phoneBookServices
-    .create(newObject)
-      .then(data => {
-        setPersons(persons.concat(data))
-        setNewName("")
-        setNewNumber("")
-        setNewError(null)
-        setNewMessage(`Added ${data.name}`)
-        setTimeout(() => {
+      .create(newObject)
+        .then(data => {
+          setPersons(persons.concat(data))
+          setNewName("")
+          setNewNumber("")
+          setNewError(null)
+          setNewMessage(`Added ${data.name}`)
+          setTimeout(() => {
+            setNewMessage(null)
+          }, 5000)
+        })
+        .catch(error => {
           setNewMessage(null)
-        }, 5000)
-      })
+          setNewError(error.response.data.error)
+          setTimeout(() => {
+            setNewError(null)
+          }, 5000);
+        })
   }
 
   const deletePerson = (id) => {
