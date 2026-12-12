@@ -16,8 +16,34 @@ const favoriteBlog = (blogs) => {
   })
 }
 
+const mostBlogs = (blogs) => {
+  if (blogs.length === 0) {
+    return null
+  }
+
+  const blogCount = new Map()
+  let topAuthor = ''
+  let maxBlogs = 0
+
+  for (const blog of blogs) {
+    const count = (blogCount.get(blog.author) || 0) + 1
+    blogCount.set(blog.author, count)
+
+    if (count > maxBlogs) {
+      topAuthor = blog.author
+      maxBlogs = count
+    }
+  }
+
+  return {
+    author: topAuthor,
+    blogs: maxBlogs,
+  }
+}
+
 module.exports = {
   dummy,
   totalLikes,
   favoriteBlog,
+  mostBlogs,
 }

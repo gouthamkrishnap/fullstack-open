@@ -1,6 +1,6 @@
 const { test, describe } = require('node:test')
 const assert = require('node:assert')
-const { dummy, totalLikes, favoriteBlog } = require('../utils/list_helper')
+const { dummy, totalLikes, favoriteBlog, mostBlogs } = require('../utils/list_helper')
 
 const emptyListBlog = []
 
@@ -110,6 +110,28 @@ describe('favoriteBlog', () => {
         url: 'http://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD808.html',
         likes: 12,
         __v: 0
+      })
+  })
+})
+
+describe('authorWithMostBlogs', () => {
+  test('of empty list is null', () => {
+    assert.deepStrictEqual(mostBlogs(emptyListBlog), null)
+  })
+
+  test('when list has only one blog, equals author of that blog', () => {
+    assert.deepStrictEqual(mostBlogs(listWithOneBlog),
+      {
+        author: 'Edsger W. Dijkstra',
+        blogs: 1,
+      })
+  })
+
+  test('of a bigger list is calculated right', () => {
+    assert.deepStrictEqual(mostBlogs(blogs),
+      {
+        author: 'Robert C. Martin',
+        blogs: 3,
       })
   })
 })
