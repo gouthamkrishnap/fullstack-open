@@ -1,4 +1,4 @@
-require('dotenv').config()
+const config = require('./utils/config')
 const express = require('express')
 const mongoose = require('mongoose')
 const Blog = require('./models/blog')
@@ -6,7 +6,7 @@ const logger = require('./utils/logger')
 
 const app = express()
 
-const mongoUrl = process.env.MONGO_URI
+const mongoUrl = config.MONGO_URI
 mongoose.connect(mongoUrl, { family: 4 })
   .then(() => {
     logger.info('connected to MongoDB')
@@ -31,7 +31,7 @@ app.post('/api/blogs', (request, response) => {
   })
 })
 
-const PORT = process.env.PORT
+const PORT = config.PORT
 app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT}`)
 })
