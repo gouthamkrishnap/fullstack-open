@@ -72,6 +72,34 @@ test('likes property default to the value 0', async () => {
   assert.strictEqual(response.body.likes, 0)
 })
 
+test('blog without title or url is not added', async () => {
+  const blogWithoutTitle = {
+    author: 'Author Four',
+    url: 'https://example.com/blog-4',
+    likes: 4
+  }
+
+  const blogWithoutUrl = {
+    title: 'Fourth Placeholder Blog',
+    author: 'Author Four',
+    likes: 4
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(blogWithoutTitle)
+    .expect(400)
+
+  await api
+    .post('/api/blogs')
+    .send(blogWithoutUrl)
+    .expect(400)
+
+  const finalDb = await helper.blogsInDb()
+
+  assert.strictEqual(finalDb.length, helper.initialBlogList.length)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
