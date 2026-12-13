@@ -7,7 +7,7 @@ const blogsRouter = require('./controllers/blogs')
 
 const app = express()
 
-const mongoUrl = config.MONGO_URI
+const mongoUrl = config.MONGODB_URI
 mongoose.connect(mongoUrl, { family: 4 })
   .then(() => {
     logger.info('connected to MongoDB')
