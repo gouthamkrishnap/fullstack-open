@@ -26,6 +26,15 @@ test('all blogs are returned', async () => {
   assert.deepStrictEqual(response.body.length, helper.initialBlogList.length)
 })
 
+test('unique identifier property of the blog posts is named id', async () => {
+  const response = await api.get('/api/blogs')
+
+  for (const blog of response.body) {
+    assert(blog.id)
+    assert.strictEqual(blog._id, undefined)
+  }
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
