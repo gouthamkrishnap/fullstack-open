@@ -35,6 +35,27 @@ test('unique identifier property of the blog posts is named id', async () => {
   }
 })
 
+test('a valid blog can be added', async () => {
+  const newBlog = {
+    title: 'Fourth Placeholder Blog',
+    author: 'Author Four',
+    url: 'https://example.com/blog-4',
+    likes: 7
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+    .expect('Content-Type', /application\/json/)
+
+  const updatedList = await helper.blogsInDb()
+  assert.strictEqual(updatedList.length, helper.initialBlogList.length + 1)
+
+  const titles = updatedList.map(blog => blog.title)
+  assert(titles.includes('Fourth Placeholder Blog'))
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
