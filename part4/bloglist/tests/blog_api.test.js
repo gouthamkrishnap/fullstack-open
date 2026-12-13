@@ -56,6 +56,22 @@ test('a valid blog can be added', async () => {
   assert(titles.includes('Fourth Placeholder Blog'))
 })
 
+test('likes property default to the value 0', async () => {
+  const blogWithoutLikes = {
+    title: 'Fourth Placeholder Blog',
+    author: 'Author Four',
+    url: 'https://example.com/blog-4',
+  }
+
+  const response = await api
+    .post('/api/blogs')
+    .send(blogWithoutLikes)
+    .expect(201)
+    .expect('Content-Type', /application\/json/)
+
+  assert.strictEqual(response.body.likes, 0)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
