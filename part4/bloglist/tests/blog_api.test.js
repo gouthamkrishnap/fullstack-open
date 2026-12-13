@@ -1,4 +1,4 @@
-const { test, after, beforeEach } = require('node:test')
+const { test, after, beforeEach, describe } = require('node:test')
 const assert = require('node:assert')
 const supertest = require('supertest')
 const mongoose = require('mongoose')
@@ -98,6 +98,36 @@ test('blog without title or url is not added', async () => {
   const finalDb = await helper.blogsInDb()
 
   assert.strictEqual(finalDb.length, helper.initialBlogList.length)
+})
+
+describe('viewing a specific blog', () => {
+  test('succeeds with a valid id', async () => {
+    const blogAtStart = await helper.blogsInDb()
+    const blogToView = blogAtStart[0]
+
+    const result = await api
+      .get(`/api/blogs/${blogToView.id}`)
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
+    assert.deepStrictEqual(result.body, blogToView)
+  })
+
+  test('fails with statuscode 404 if blog does not exist', async () => {
+    const nonExistingId = await helper.nonExistingId()
+
+    await api
+      .get(`/api/blogs/${nonExistingId}`)
+      .expect(404)
+  })
+
+  test('fails with statuscode 400 if id is invalid', async () => {
+    const invalidId = 'invalidid1'
+
+    await api
+      .get(`/api/blogs/${invalidId}`)
+      .expect(400)
+  })
 })
 
 after(async () => {
