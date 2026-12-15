@@ -2,16 +2,37 @@ const { test, after, beforeEach, describe } = require('node:test')
 const assert = require('node:assert')
 const supertest = require('supertest')
 const mongoose = require('mongoose')
-const app = require('../app')
+const bcrypt = require('bcrypt')
+
+const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const helper = require('./test_helper')
-const Blog = require('../models/blog')
 
+const app = require('../app')
 const api = supertest(app)
+
+let token = null
 
 beforeEach(async () => {
   await Blog.deleteMany({})
-  await Blog.insertMany(helper.initialBlogList)
+  await User.deleteMany({})
+
+  const passwordHash = await bcrypt.hash('secretpassword', 10)
+  const user = new User({ username: 'testuser', name: 'Test User', passwordHash })
+  const savedUser = await user.save()
+
+  const blogsWithUser = helper.initialBlogList.map(blog => ({
+    ...blog,
+    user: savedUser._id,
+  }))
+  await Blog.insertMany(blogsWithUser)
+
+  const loginResponse = await api
+    .post('/api/login')
+    .send({ username: 'testuser', password: 'secretpassword' })
+
+  token = loginResponse.body.token
 })
 
 describe('when there are initially some blogs saved', () => {
@@ -48,6 +69,7 @@ describe('addition of a new blog', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/)
@@ -68,6 +90,7 @@ describe('addition of a new blog', () => {
 
     const response = await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(blogWithoutLikes)
       .expect(201)
       .expect('Content-Type', /application\/json/)
@@ -90,11 +113,13 @@ describe('addition of a new blog', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(blogWithoutTitle)
       .expect(400)
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(blogWithoutUrl)
       .expect(400)
 
@@ -102,19 +127,39 @@ describe('addition of a new blog', () => {
 
     assert.strictEqual(finalDb.length, helper.initialBlogList.length)
   })
+
+  test('adding a blog fails with 401 if token is not provided', async () => {
+    const newBlog = {
+      title: 'Unauthorised blog',
+      author: 'Anonymous',
+      url: 'https://example.com/unauthorised',
+      likes: 2,
+    }
+
+    await api
+      .post('/api/blogs')
+      .send(newBlog)
+      .expect(401)
+
+    const blogsAtEnd = await helper.blogsInDb()
+
+    assert.strictEqual(blogsAtEnd.length, helper.initialBlogList.length)
+  })
 })
 
 describe('viewing a specific blog', () => {
   test('succeeds with a valid id', async () => {
     const blogAtStart = await helper.blogsInDb()
-    const blogToView = blogAtStart[0]
+    const blogToView = await Blog
+      .findById(blogAtStart[0].id)
+      .populate('user', { username: 1, name: 1 })
 
     const result = await api
       .get(`/api/blogs/${blogToView.id}`)
       .expect(200)
       .expect('Content-Type', /application\/json/)
 
-    assert.deepStrictEqual(result.body, blogToView)
+    assert.deepStrictEqual(result.body, blogToView.toJSON())
   })
 
   test('fails with statuscode 404 if blog does not exist', async () => {
@@ -141,6 +186,7 @@ describe('deletion of a blog', () => {
 
     await api
       .delete(`/api/blogs/${blogToDelete.id}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(204)
 
     const blogsAtEnd = await helper.blogsInDb()
