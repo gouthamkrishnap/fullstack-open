@@ -15,6 +15,15 @@ const App = () => {
     )  
   }, [])
 
+  useEffect(() => {
+    const loggedUserJSON = window.localStorage.getItem('loggedInUser')
+
+    if (loggedUserJSON) {
+      const user = JSON.parse(loggedUserJSON)
+      setUser(user)
+    }
+  }, [])
+
   const handleUsername = (event) => {
     setUsername(event.target.value)
   }
@@ -28,6 +37,8 @@ const App = () => {
 
     try {
       const user = await loginService.login({ username, password })
+
+      window.localStorage.setItem('loggedInUser', JSON.stringify(user))
       setUser(user)
       setUsername('')
       setPassword('')
@@ -35,6 +46,11 @@ const App = () => {
     catch (error) {
       console.error('wrong credentials', error)
     }
+  }
+
+  const handleLogout = () => {
+    window.localStorage.removeItem('loggedInUser')
+    setUser(null)
   }
 
   const loginForm = () => (
@@ -73,6 +89,7 @@ const App = () => {
       {blogs.map(blog =>
         <Blog key={blog.id} blog={blog} />
       )}
+      <button type="button" onClick={handleLogout}>logout</button>
     </div>
   )
 
@@ -80,9 +97,7 @@ const App = () => {
     return loginForm()
   }
 
-  return (
-    blogList()
-  )
+  return blogList()
 }
 
 export default App
