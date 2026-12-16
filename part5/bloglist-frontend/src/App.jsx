@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
-import loginService from './services/login';
+import loginService from './services/login'
+import Notification from './components/Notification'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -11,6 +12,14 @@ const App = () => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
+  const [notification, setNotification] = useState(null)
+
+  const notify = (message, type = 'success') => {
+    setNotification({ message, type })
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
+  }
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -50,6 +59,7 @@ const App = () => {
     }
     catch (error) {
       console.error('wrong credentials', error)
+      notify('wrong username or password', 'error')
     }
   }
 
@@ -123,9 +133,11 @@ const App = () => {
       setTitle('')
       setAuthor('')
       setUrl('')
+      notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
     }
     catch (error) {
       console.error('failed to create blog', error)
+      notify('failed to create blog', 'error')
     }
   }
 
@@ -169,18 +181,22 @@ const App = () => {
     </>
   )
 
-  if (user === null) {
-    return loginForm()
-  }
-
   return (
-    <>
-      <h2>blogs</h2>
-      <p>{user.name} logged in</p>
-      <button type="button" onClick={handleLogout}>logout</button>
-      { createBlogForm() }
-      { blogList() }
-    </>
+    <div>
+      <Notification notification={notification} />
+
+      {user === null ? (
+        loginForm()
+      ) : (
+        <>
+          <h2>blogs</h2>
+          <p>{user.name} logged in</p>
+          <button type="button" onClick={handleLogout}>logout</button>
+          { createBlogForm() }
+          { blogList() }
+        </>
+      )}
+    </div>
   )
 }
 
