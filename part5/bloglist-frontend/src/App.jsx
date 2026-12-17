@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Notification from './components/Notification'
+import Togglable from './components/Togglable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -36,6 +37,8 @@ const App = () => {
       blogService.setToken(user.token)
     }
   }, [])
+
+  const createBlogRef = useRef() 
 
   const handleUsername = (event) => {
     setUsername(event.target.value)
@@ -129,6 +132,7 @@ const App = () => {
     try {
       const returnedBlog = await blogService.create(newBlog)
   
+      createBlogRef.current.toggleVisibility()
       setBlogs(blogs.concat(returnedBlog))
       setTitle('')
       setAuthor('')
@@ -192,7 +196,9 @@ const App = () => {
           <h2>blogs</h2>
           <p>{user.name} logged in</p>
           <button type="button" onClick={handleLogout}>logout</button>
-          { createBlogForm() }
+          <Togglable buttonLabel='new blog' ref={createBlogRef}>
+            { createBlogForm() }
+          </Togglable>
           { blogList() }
         </>
       )}
