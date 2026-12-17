@@ -4,15 +4,13 @@ import blogService from './services/blogs'
 import loginService from './services/login'
 import Notification from './components/Notification'
 import Togglable from './components/Togglable'
+import BlogForm from './components/BlogForm'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
   const [notification, setNotification] = useState(null)
 
   const notify = (message, type = 'success') => {
@@ -108,35 +106,11 @@ const App = () => {
     </div>
   )
 
-  const handleTitle = (event) => {
-    setTitle(event.target.value)
-  }
-
-  const handleAuthor = (event) => {
-    setAuthor(event.target.value)
-  }
-
-  const handleUrl = (event) => {
-    setUrl(event.target.value)
-  }
-
-  const handleCreateBlog = async (event) => {
-    event.preventDefault()
-
-    const newBlog = {
-      title,
-      author,
-      url
-    }
-
+  const handleCreateBlog = async (newBlog) => {
     try {
       const returnedBlog = await blogService.create(newBlog)
-  
-      createBlogRef.current.toggleVisibility()
       setBlogs(blogs.concat(returnedBlog))
-      setTitle('')
-      setAuthor('')
-      setUrl('')
+      createBlogRef.current.toggleVisibility()
       notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
     }
     catch (error) {
@@ -144,46 +118,6 @@ const App = () => {
       notify('failed to create blog', 'error')
     }
   }
-
-  const createBlogForm = () => (
-    <>
-      <h2>create new</h2>
-
-      <form onSubmit={handleCreateBlog}>
-        <div>
-          <label>
-            title:
-            <input 
-              type="text"
-              value={title}
-              onChange={handleTitle}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            author:
-            <input 
-              type="text"
-              value={author}
-              onChange={handleAuthor}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            url:
-            <input 
-              type="text"
-              value={url}
-              onChange={handleUrl}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
-      </form>
-    </>
-  )
 
   return (
     <div>
@@ -197,7 +131,7 @@ const App = () => {
           <p>{user.name} logged in</p>
           <button type="button" onClick={handleLogout}>logout</button>
           <Togglable buttonLabel='new blog' ref={createBlogRef}>
-            { createBlogForm() }
+            <BlogForm createBlog={handleCreateBlog}/>
           </Togglable>
           { blogList() }
         </>
