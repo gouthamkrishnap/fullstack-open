@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Blog = ({ blog, handleLike }) => {
+const Blog = ({ blog, handleLike, handleRemoveBlog,canRemove }) => {
   const [view, setView] = useState(false)
 
   const blogStyle = {
@@ -39,6 +39,9 @@ const Blog = ({ blog, handleLike }) => {
         <>
           <button onClick={toggleView}>hide</button>
           {showDetails()}
+          {canRemove && (
+            <button onClick={() => handleRemoveBlog(blog)}>remove</button>
+          )}
         </>
       )
     }
@@ -48,7 +51,7 @@ const Blog = ({ blog, handleLike }) => {
     <div style={blogStyle}>
       {blog.title} {blog.author}
       {handleView()}
-    </div>  
+    </div>
   )
 }
 

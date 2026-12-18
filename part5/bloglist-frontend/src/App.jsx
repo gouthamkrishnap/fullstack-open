@@ -103,7 +103,13 @@ const App = () => {
       {blogs
         .toSorted((a, b) => b.likes - a.likes)
         .map(blog =>
-          <Blog key={blog.id} blog={blog} handleLike={handleLike} />
+          <Blog
+            key={blog.id}
+            blog={blog} 
+            handleLike={handleLike} 
+            handleRemoveBlog={handleRemoveBlog}
+            canRemove={blog.user.username === user.username}
+          />
         )
       }
     </div>
@@ -119,6 +125,21 @@ const App = () => {
     catch (error) {
       console.error('failed to create blog', error)
       notify('failed to create blog', 'error')
+    }
+  }
+
+  const handleRemoveBlog = async (blog) => {
+    const confirmation = confirm(`Remove blog ${blog.title} by ${blog.author}`)
+    
+    if (confirmation) {
+      try {
+        await blogService.remove(blog.id)
+        setBlogs(blogs.filter(b => b.id !== blog.id))
+        notify(`removed ${blog.title}`)
+      }
+      catch {
+        notify(`failed to delete ${blog.title}`, 'error')
+      }
     }
   }
 
