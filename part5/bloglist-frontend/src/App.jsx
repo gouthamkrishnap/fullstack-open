@@ -23,7 +23,7 @@ const App = () => {
   useEffect(() => {
     blogService.getAll().then(blogs =>
       setBlogs( blogs )
-    )  
+    )
   }, [])
 
   useEffect(() => {
@@ -36,7 +36,7 @@ const App = () => {
     }
   }, [])
 
-  const createBlogRef = useRef() 
+  const createBlogRef = useRef()
 
   const handleUsername = (event) => {
     setUsername(event.target.value)
@@ -76,7 +76,7 @@ const App = () => {
         <div>
           <label>
             username
-            <input 
+            <input
               type="text"
               value={username}
               onChange={handleUsername}
@@ -86,7 +86,7 @@ const App = () => {
         <div>
           <label>
             password
-            <input 
+            <input
               type="password"
               value={password}
               onChange={handlePassword}
@@ -105,8 +105,8 @@ const App = () => {
         .map(blog =>
           <Blog
             key={blog.id}
-            blog={blog} 
-            handleLike={handleLike} 
+            blog={blog}
+            handleLike={handleLike}
             handleRemoveBlog={handleRemoveBlog}
             canRemove={blog.user.username === user.username}
           />
@@ -130,7 +130,7 @@ const App = () => {
 
   const handleRemoveBlog = async (blog) => {
     const confirmation = confirm(`Remove blog ${blog.title} by ${blog.author}`)
-    
+
     if (confirmation) {
       try {
         await blogService.remove(blog.id)

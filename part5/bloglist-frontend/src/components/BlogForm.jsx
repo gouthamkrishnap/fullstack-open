@@ -4,7 +4,7 @@ const BlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
-  
+
   const handleTitle = (event) => {
     setTitle(event.target.value)
   }
@@ -39,7 +39,7 @@ const BlogForm = ({ createBlog }) => {
         <div>
           <label>
             title:
-            <input 
+            <input
               type="text"
               value={title}
               onChange={handleTitle}
@@ -49,7 +49,7 @@ const BlogForm = ({ createBlog }) => {
         <div>
           <label>
             author:
-            <input 
+            <input
               type="text"
               value={author}
               onChange={handleAuthor}
@@ -59,7 +59,7 @@ const BlogForm = ({ createBlog }) => {
         <div>
           <label>
             url:
-            <input 
+            <input
               type="text"
               value={url}
               onChange={handleUrl}
@@ -71,5 +71,5 @@ const BlogForm = ({ createBlog }) => {
     </div>
   )
 }
-  
+
 export default BlogForm
