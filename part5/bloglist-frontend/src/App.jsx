@@ -101,7 +101,7 @@ const App = () => {
   const blogList = () => (
     <div>
       {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} handleLike={handleLike} />
       )}
     </div>
   )
@@ -116,6 +116,23 @@ const App = () => {
     catch (error) {
       console.error('failed to create blog', error)
       notify('failed to create blog', 'error')
+    }
+  }
+
+  const handleLike = async (blog) => {
+    const updatedBlog = {
+      user: blog.user.id,
+      title: blog.title,
+      author: blog.author,
+      url: blog.url,
+      likes: blog.likes+1
+    }
+    try {
+      const returnedBlog = await blogService.update(blog.id, updatedBlog)
+      setBlogs(blogs.map(b => b.id === blog.id ? returnedBlog : b))
+    }
+    catch {
+      notify('failed to update likes', 'error')
     }
   }
 
