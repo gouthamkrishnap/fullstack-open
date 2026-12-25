@@ -74,6 +74,27 @@ describe('Blog app', () => {
         await expect(page.getByText('removed title1')).toBeVisible()
         await expect(page.getByText('title1 author1')).not.toBeVisible()
       })
+
+      test('only the user who created a blog can delete it', async ({ page, request }) => {
+        await page.getByRole('button', { name: 'view' }).click()
+        await expect(page.getByRole('button', { name: 'remove' })).toBeVisible()
+
+        await request.post('/api/users', {
+          data: {
+            name: 'test user2',
+            username: 'tester2',
+            password: 'pass'
+          }
+        })
+
+        await page.getByRole('button', { name: 'logout' }).click()
+
+        await loginWith(page, 'tester2', 'pass')
+        await expect(page.getByText('test user2 logged in')).toBeVisible()
+
+        await page.getByRole('button', { name: 'view' }).click()
+        expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+      })
     })
   })
 })
