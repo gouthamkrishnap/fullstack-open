@@ -93,7 +93,35 @@ describe('Blog app', () => {
         await expect(page.getByText('test user2 logged in')).toBeVisible()
 
         await page.getByRole('button', { name: 'view' }).click()
-        expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+        await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+      })
+    })
+
+    describe('when multiple blogs are present', () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(page, 'title1', 'author1', 'url1')
+        await createBlog(page, 'title2', 'author2', 'url2')
+        await createBlog(page, 'title3', 'author3', 'url3')
+      })
+
+      test('blogs are arranged in descending order of likes', async ({ page }) => {
+        const blog2 = page.getByTestId('blog').filter({ hasText: 'title2 author2' })
+        const blog3 = page.getByTestId('blog').filter({ hasText: 'title3 author3' })
+
+        await blog2.getByRole('button', { name: 'view' }).click()
+        await blog2.getByRole('button', { name: 'like' }).click()
+        await expect(blog2.getByText('likes 1')).toBeVisible()
+        await blog2.getByRole('button', { name: 'like' }).click()
+        await expect(blog2.getByText('likes 2')).toBeVisible()
+
+        await blog3.getByRole('button', { name: 'view' }).click()
+        await blog3.getByRole('button', { name: 'like' }).click()
+        await expect(blog3.getByText('likes 1')).toBeVisible()
+
+        const blogs = page.getByTestId('blog')
+        await expect(blogs.nth(0)).toContainText('title2 author2')
+        await expect(blogs.nth(1)).toContainText('title3 author3')
+        await expect(blogs.nth(2)).toContainText('title1 author1')
       })
     })
   })
