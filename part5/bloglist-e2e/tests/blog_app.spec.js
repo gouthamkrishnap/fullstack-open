@@ -61,6 +61,19 @@ describe('Blog app', () => {
         await page.getByRole('button', { name: 'like' }).click()
         await expect(page.getByText('likes 1')).toBeVisible()
       })
+
+      test('the user who created a blog can delete it', async ({ page }) => {
+        await page.getByRole('button', { name: 'view' }).click()
+
+        page.once('dialog', async (dialog) => {
+          await dialog.accept()
+        })
+
+        await page.getByRole('button', { name: 'remove' }).click()
+
+        await expect(page.getByText('removed title1')).toBeVisible()
+        await expect(page.getByText('title1 author1')).not.toBeVisible()
+      })
     })
   })
 })
