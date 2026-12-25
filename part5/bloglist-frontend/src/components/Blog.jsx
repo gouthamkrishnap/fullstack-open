@@ -48,7 +48,7 @@ const Blog = ({ blog, handleLike, handleRemoveBlog,canRemove }) => {
   }
 
   return (
-    <div style={blogStyle}>
+    <div style={blogStyle} data-testid="blog">
       {blog.title} {blog.author}
       {handleView()}
     </div>
