@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
-import { Container } from '@mui/material'
+import { Container, Typography, AppBar, Toolbar, Button } from '@mui/material'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
 import BlogForm from './components/BlogForm'
@@ -96,22 +96,34 @@ const App = () => {
     }
   }
 
-  const padding = { paddingRight: 5 }
+  const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }
 
   return (
     <Container>
-      <div>
-        <Link style={padding} to={'/'}>blogs</Link>
-        { user ? (
-          <>
-            <Link style={padding} to={'/create'}>new blog</Link>
-            <span style={padding}>{user.name} logged in</span>
-            <button type="button" onClick={handleLogout}>logout</button>
-          </>
-        ) : (
-          <Link style={padding} to={'/login'}>login</Link>
-        )}
-      </div>
+      <AppBar position='static'>
+        <Toolbar sx={{ gap: 1 }}>
+          <Typography component="h1" variant="h5" sx={{ flexGrow: 1 }}>
+            Blog App
+          </Typography>
+          <Button color="inherit" component={Link} to={'/'} sx={style}>
+            blogs
+          </Button>
+          { user ? (
+            <>
+              <Button color="inherit" component={Link} to={'/create'} sx={style}>
+                new blog
+              </Button>
+              <Button color="inherit" type="button" onClick={handleLogout} sx={style}>
+                logout
+              </Button>
+            </>
+          ) : (
+            <Button color="inherit" component={Link} to={'/login'} sx={style}>
+              login
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
 
       <Notification notification={notification} />
 
