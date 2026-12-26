@@ -21,7 +21,8 @@ const testUser = {
 test('renders blog information and likes count but buttons are not displayed', () => {
   render(<Blog blog={blog} user={null}/>)
 
-  screen.getByText('testAuthor: testTitle')
+  screen.getByText('testTitle')
+  screen.getByText('by testAuthor')
   screen.getByText('testUrl')
   screen.getByText('likes 3')
   screen.getByText('Added by Test User')
