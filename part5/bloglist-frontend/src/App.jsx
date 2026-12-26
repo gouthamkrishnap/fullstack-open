@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
+import { Container } from '@mui/material'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
 import BlogForm from './components/BlogForm'
@@ -98,7 +99,7 @@ const App = () => {
   const padding = { paddingRight: 5 }
 
   return (
-    <div>
+    <Container>
       <div>
         <Link style={padding} to={'/'}>blogs</Link>
         { user ? (
@@ -133,7 +134,7 @@ const App = () => {
           <BlogForm createBlog={handleCreateBlog}/>
         }/>
       </Routes>
-    </div>
+    </Container>
   )
 }
 

@@ -1,30 +1,15 @@
 import { useState } from 'react'
+import { TextField, Button, Stack, Typography, Box } from '@mui/material'
 
 const BlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
 
-  const handleTitle = (event) => {
-    setTitle(event.target.value)
-  }
-
-  const handleAuthor = (event) => {
-    setAuthor(event.target.value)
-  }
-
-  const handleUrl = (event) => {
-    setUrl(event.target.value)
-  }
-
   const addBlog = (event) => {
     event.preventDefault()
 
-    createBlog({
-      title,
-      author,
-      url
-    })
+    createBlog({ title, author, url })
 
     setTitle('')
     setAuthor('')
@@ -32,43 +17,35 @@ const BlogForm = ({ createBlog }) => {
   }
 
   return (
-    <div>
-      <h2>create new</h2>
+    <Box component="form" onSubmit={addBlog} sx={{ maxWidth: 400, my: 2 }}>
+      <Typography variant="h5" gutterBottom>
+        Create new
+      </Typography>
 
-      <form onSubmit={addBlog}>
-        <div>
-          <label>
-            title:
-            <input
-              type="text"
-              value={title}
-              onChange={handleTitle}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            author:
-            <input
-              type="text"
-              value={author}
-              onChange={handleAuthor}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            url:
-            <input
-              type="text"
-              value={url}
-              onChange={handleUrl}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
-      </form>
-    </div>
+      <Stack spacing={2}>
+        <TextField
+          label="title"
+          value={title}
+          onChange={({ target }) => setTitle(target.value)}
+          size="small"
+        />
+        <TextField
+          label="author"
+          value={author}
+          onChange={({ target }) => setAuthor(target.value)}
+          size="small"
+        />
+        <TextField
+          label="url"
+          value={url}
+          onChange={({ target }) => setUrl(target.value)}
+          size="small"
+        />
+        <Button type="submit" variant="contained" sx={{ alignSelf: 'flex-start' }}>
+          create
+        </Button>
+      </Stack>
+    </Box>
   )
 }
 
