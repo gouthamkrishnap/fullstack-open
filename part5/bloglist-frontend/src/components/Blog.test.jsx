@@ -6,45 +6,57 @@ const blog = {
   title: 'testTitle',
   author: 'testAuthor',
   url: 'testUrl',
-  likes: 0
+  likes: 3,
+  user: {
+    'username': 'testuser',
+    'name': 'Test User'
+  }
 }
 
-test('renders blog title and author by default but not URL or likes', () => {
-  render(<Blog blog={blog}/>)
+const testUser = {
+  'username': 'testuser2',
+  'name': 'Test User2',
+}
 
-  screen.getByText('testTitle testAuthor')
+test('renders blog information and likes count but buttons are not displayed', () => {
+  render(<Blog blog={blog} user={null}/>)
 
-  const url = screen.queryByText('testUrl')
-  expect(url).toBeNull()
-
-  const likes = screen.queryByText('likes', { exact: false })
-  expect(likes).toBeNull()
-})
-
-test('shows blog URL and number of likes when button is clicked', async () => {
-  render(<Blog blog={blog}/>)
-
-  const user = userEvent.setup()
-  const button = screen.getByText('view')
-
-  await user.click(button)
-
+  screen.getByText('testAuthor: testTitle')
   screen.getByText('testUrl')
-  screen.getByText('likes 0')
+  screen.getByText('likes 3')
+  screen.getByText('Added by Test User')
+
+  const likeButton = screen.queryByRole('button', { name: 'like' })
+  expect(likeButton).toBeNull()
+
+  const removeButton = screen.queryByRole('button', { name: 'remove' })
+  expect(removeButton).toBeNull()
 })
 
-test('clicking like button twice calls handler twice', async () => {
-  const handleLike = vi.fn()
-  render(<Blog blog={blog} handleLike={handleLike}/>)
+test('shows like button when Authenticated but not blog creator', async () => {
+  const mockHandler = vi.fn()
 
+  render(<Blog blog={blog} user={testUser} handleLike={mockHandler}/>)
   const user = userEvent.setup()
 
-  const view = screen.getByText('view')
-  await user.click(view)
+  const likeButton = screen.getByRole('button', { name: 'like' })
+  await user.click(likeButton)
+  await user.click(likeButton)
+  expect(mockHandler.mock.calls).toHaveLength(2)
 
-  const button = screen.getByText('like')
-  await user.click(button)
-  await user.click(button)
+  const removeButton = screen.queryByRole('button', { name: 'remove' })
+  expect(removeButton).toBeNull()
+})
 
-  expect(handleLike.mock.calls).toHaveLength(2)
+test('shows remove button when Authenticated and blog creator', async () => {
+  const mockHandler = vi.fn()
+
+  render(<Blog blog={blog} user={blog.user} handleRemoveBlog={mockHandler}/>)
+  const user = userEvent.setup()
+
+  screen.getByRole('button', { name: 'like' })
+  const removeButton = screen.getByRole('button', { name: 'remove' })
+  await user.click(removeButton)
+  expect(mockHandler.mock.calls).toHaveLength(1)
+  expect(mockHandler.mock.calls[0][0]).toEqual(blog)
 })
