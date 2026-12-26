@@ -19,14 +19,14 @@ describe('Blog app', () => {
     test('succeeds with correct credentials', async ({ page }) => {
       await loginWith(page, 'tester1', 'pass')
 
-      await expect(page.getByText('test user logged in')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'logout' })).toBeVisible()
       await expect(page.getByText('wrong username or password')).not.toBeVisible()
     })
     test('fails with wrong credentials', async ({ page }) => {
       await loginWith(page, 'tester1', 'fail')
 
       await expect(page.getByText('wrong username or password')).toBeVisible()
-      await expect(page.getByText('test user logged in')).not.toBeVisible()
+      await expect(page.getByRole('button', { name: 'logout' })).not.toBeVisible()
     })
   })
 
@@ -83,7 +83,7 @@ describe('Blog app', () => {
         await page.getByRole('button', { name: 'logout' }).click()
 
         await loginWith(page, 'tester2', 'pass')
-        await expect(page.getByText('test user2 logged in')).toBeVisible()
+        await expect(page.getByRole('button', { name: 'logout' })).toBeVisible()
 
         await page.getByRole('link', { name: 'title1 author1' }).click()
         await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
