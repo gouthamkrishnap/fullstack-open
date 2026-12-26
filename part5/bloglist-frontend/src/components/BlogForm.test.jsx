@@ -8,9 +8,9 @@ test('form calls handler with correct details', async () => {
 
   const user = userEvent.setup()
 
-  const titleInput = screen.getByLabelText('title:')
-  const authorInput = screen.getByLabelText('author:')
-  const urlInput = screen.getByLabelText('url:')
+  const titleInput = screen.getByLabelText('title')
+  const authorInput = screen.getByLabelText('author')
+  const urlInput = screen.getByLabelText('url')
   await user.type(titleInput, 'title1')
   await user.type(authorInput, 'author1')
   await user.type(urlInput, 'url1')

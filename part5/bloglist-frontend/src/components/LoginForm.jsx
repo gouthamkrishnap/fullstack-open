@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { TextField, Button, Stack, Typography, Box } from '@mui/material'
 import loginService from '../services/login'
 import blogService from '../services/blogs'
 
@@ -35,32 +36,31 @@ const LoginForm = ({ setUser, notify }) => {
   }
 
   return (
-    <>
-      <h2>log in to application</h2>
-      <form onSubmit={handleLogin}>
-        <div>
-          <label>
-            username
-            <input
-              type="text"
-              value={username}
-              onChange={handleUsername}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            password
-            <input
-              type="password"
-              value={password}
-              onChange={handlePassword}
-            />
-          </label>
-        </div>
-        <button type="submit">login</button>
-      </form>
-    </>
+    <Box component="form" onSubmit={handleLogin} sx={{ maxWidth: 400, my: 2 }}>
+      <Typography component="h2" variant="h5" gutterBottom>
+        Log in to application
+      </Typography>
+
+      <Stack spacing={2}>
+        <TextField
+          label="username"
+          value={username}
+          onChange={handleUsername}
+          variant="standard"
+        />
+        <TextField
+          label="password"
+          type="password"
+          value={password}
+          onChange={handlePassword}
+          variant="standard"
+        />
+
+        <Button type="submit" variant="contained" sx={{ alignSelf: 'flex-start' }}>
+          login
+        </Button>
+      </Stack>
+    </Box>
   )
 }
 

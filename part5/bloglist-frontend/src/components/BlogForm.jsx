@@ -18,7 +18,7 @@ const BlogForm = ({ createBlog }) => {
 
   return (
     <Box component="form" onSubmit={addBlog} sx={{ maxWidth: 400, my: 2 }}>
-      <Typography variant="h5" gutterBottom>
+      <Typography component="h2" variant="h5" gutterBottom>
         Create new
       </Typography>
 
