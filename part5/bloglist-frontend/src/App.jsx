@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react'
 import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
-// import Togglable from './components/Togglable'
-// import BlogForm from './components/BlogForm'
+import BlogForm from './components/BlogForm'
 import BlogList from './components/BlogList'
 import Blog from './components/Blog'
 import LoginForm from './components/LoginForm'
@@ -43,8 +42,6 @@ const App = () => {
     }
   }, [])
 
-  // const createBlogRef = useRef()
-
   const handleLogout = () => {
     window.localStorage.removeItem('loggedInUser')
     blogService.setToken(null)
@@ -52,18 +49,18 @@ const App = () => {
     navigate('/')
   }
 
-  // const handleCreateBlog = async (newBlog) => {
-  //   try {
-  //     const returnedBlog = await blogService.create(newBlog)
-  //     setBlogs(blogs.concat(returnedBlog))
-  //     createBlogRef.current.toggleVisibility()
-  //     notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
-  //   }
-  //   catch (error) {
-  //     console.error('failed to create blog', error)
-  //     notify('failed to create blog', 'error')
-  //   }
-  // }
+  const handleCreateBlog = async (newBlog) => {
+    try {
+      const returnedBlog = await blogService.create(newBlog)
+      setBlogs(blogs.concat(returnedBlog))
+      notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
+      navigate('/')
+    }
+    catch (error) {
+      console.error('failed to create blog', error)
+      notify('failed to create blog', 'error')
+    }
+  }
 
   const handleRemoveBlog = async (blog) => {
     const confirmation = confirm(`Remove blog ${blog.title} by ${blog.author}`)
@@ -106,6 +103,7 @@ const App = () => {
         <Link style={padding} to={'/'}>blogs</Link>
         { user ? (
           <>
+            <Link style={padding} to={'/create'}>new blog</Link>
             <span style={padding}>{user.name} logged in</span>
             <button type="button" onClick={handleLogout}>logout</button>
           </>
@@ -130,6 +128,9 @@ const App = () => {
             handleRemoveBlog={handleRemoveBlog}
             user={user}
           />
+        }/>
+        <Route path='/create' element={
+          <BlogForm createBlog={handleCreateBlog}/>
         }/>
       </Routes>
     </div>
