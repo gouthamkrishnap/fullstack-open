@@ -6,7 +6,7 @@ const Blog = ({ blog, handleLike, handleRemoveBlog, user }) => {
   const canRemove = Boolean(user && blog.user?.username === user.username)
 
   return (
-    <div data-testid="blog">
+    <div>
       <h2>{blog.author}: {blog.title}</h2>
       <a href={blog.url}>{blog.url}</a>
       <div>
