@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Link, useNavigate } from 'react-router-dom'
+import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
 // import Togglable from './components/Togglable'
 // import BlogForm from './components/BlogForm'
 import BlogList from './components/BlogList'
+import Blog from './components/Blog'
 import LoginForm from './components/LoginForm'
 
 const App = () => {
@@ -13,6 +14,11 @@ const App = () => {
   const [notification, setNotification] = useState(null)
 
   const navigate = useNavigate()
+
+  const match = useMatch('/blogs/:id')
+  const blog = match
+    ? blogs.find(b => b.id === match.params.id)
+    : null
 
   const notify = (message, type = 'success') => {
     setNotification({ message, type })
@@ -67,6 +73,7 @@ const App = () => {
         await blogService.remove(blog.id)
         setBlogs(blogs.filter(b => b.id !== blog.id))
         notify(`removed ${blog.title}`)
+        navigate('/')
       }
       catch {
         notify(`failed to delete ${blog.title}`, 'error')
@@ -111,15 +118,18 @@ const App = () => {
 
       <Routes>
         <Route path='/' element={
-          <BlogList
-            blogs={blogs}
-            user={user}
-            handleLike={handleLike}
-            handleRemoveBlog={handleRemoveBlog}
-          />
+          <BlogList blogs={blogs}/>
         }/>
         <Route path='/login' element={
           <LoginForm setUser={setUser} notify={notify}/>
+        }/>
+        <Route path='/blogs/:id' element={
+          <Blog
+            blog={blog}
+            handleLike={handleLike}
+            handleRemoveBlog={handleRemoveBlog}
+            user={user}
+          />
         }/>
       </Routes>
     </div>

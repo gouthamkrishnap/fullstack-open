@@ -1,21 +1,21 @@
-import Blog from './Blog'
+import { Link } from 'react-router-dom'
 
-const BlogList = ({ blogs, user, handleLike, handleRemoveBlog }) => {
+const BlogList = ({ blogs }) => {
   return (
     <div>
       <h1>Blogs</h1>
-      {blogs
-        .toSorted((a, b) => b.likes - a.likes)
-        .map(blog =>
-          <Blog
-            key={blog.id}
-            blog={blog}
-            handleLike={handleLike}
-            handleRemoveBlog={handleRemoveBlog}
-            canRemove={Boolean(user && blog.user?.username === user.username)}
-          />
-        )
-      }
+      <ul>
+        {blogs
+          .toSorted((a, b) => b.likes - a.likes)
+          .map(blog =>
+            <li key={blog.id}>
+              <Link to={`/blogs/${blog.id}`}>
+                {blog.title} {blog.author}
+              </Link>
+            </li>
+          )
+        }
+      </ul>
     </div>
   )
 }

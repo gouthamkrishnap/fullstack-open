@@ -1,56 +1,24 @@
-import { useState } from 'react'
-
-const Blog = ({ blog, handleLike, handleRemoveBlog,canRemove }) => {
-  const [view, setView] = useState(false)
-
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5
+const Blog = ({ blog, handleLike, handleRemoveBlog, user }) => {
+  if (!blog) {
+    return null
   }
 
-  const toggleView = () => {
-    setView(!view)
-  }
-
-  const showDetails = () => {
-    return (
-      <>
-        <p>{blog.url}</p>
-        <div>
-          likes {blog.likes}
-          <button onClick={() => handleLike(blog)}>like</button>
-        </div>
-        <p>{blog.user?.name}</p>
-      </>
-    )
-  }
-
-  const handleView = () => {
-    if (!view) {
-      return (
-        <button onClick={toggleView}>view</button>
-      )
-    }
-    else {
-      return (
-        <>
-          <button onClick={toggleView}>hide</button>
-          {showDetails()}
-          {canRemove && (
-            <button onClick={() => handleRemoveBlog(blog)}>remove</button>
-          )}
-        </>
-      )
-    }
-  }
+  const canRemove = Boolean(user && blog.user?.username === user.username)
 
   return (
-    <div style={blogStyle} data-testid="blog">
-      {blog.title} {blog.author}
-      {handleView()}
+    <div data-testid="blog">
+      <h2>{blog.author}: {blog.title}</h2>
+      <a href={blog.url}>{blog.url}</a>
+      <div>
+        <span>likes {blog.likes} </span>
+        { user &&
+          <button onClick={() => handleLike(blog)}>like</button>
+        }
+      </div>
+      <p>Added by {blog.user?.name}</p>
+      { canRemove &&
+        <button onClick={() => handleRemoveBlog(blog)}>remove</button>
+      }
     </div>
   )
 }
