@@ -1,17 +1,18 @@
-import { useState, useEffect, useRef } from 'react'
-import Blog from './components/Blog'
+import { useState, useEffect } from 'react'
+import { Routes, Route, Link, useNavigate } from 'react-router-dom'
 import blogService from './services/blogs'
-import loginService from './services/login'
 import Notification from './components/Notification'
-import Togglable from './components/Togglable'
-import BlogForm from './components/BlogForm'
+// import Togglable from './components/Togglable'
+// import BlogForm from './components/BlogForm'
+import BlogList from './components/BlogList'
+import LoginForm from './components/LoginForm'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
+
+  const navigate = useNavigate()
 
   const notify = (message, type = 'success') => {
     setNotification({ message, type })
@@ -36,97 +37,27 @@ const App = () => {
     }
   }, [])
 
-  const createBlogRef = useRef()
-
-  const handleUsername = (event) => {
-    setUsername(event.target.value)
-  }
-
-  const handlePassword = (event) => {
-    setPassword(event.target.value)
-  }
-
-  const handleLogin = async (event) => {
-    event.preventDefault()
-
-    try {
-      const user = await loginService.login({ username, password })
-
-      window.localStorage.setItem('loggedInUser', JSON.stringify(user))
-      blogService.setToken(user.token)
-      setUser(user)
-      setUsername('')
-      setPassword('')
-    }
-    catch (error) {
-      console.error('wrong credentials', error)
-      notify('wrong username or password', 'error')
-    }
-  }
+  // const createBlogRef = useRef()
 
   const handleLogout = () => {
     window.localStorage.removeItem('loggedInUser')
+    blogService.setToken(null)
     setUser(null)
+    navigate('/')
   }
 
-  const loginForm = () => (
-    <>
-      <h2>log in to application</h2>
-      <form onSubmit={handleLogin}>
-        <div>
-          <label>
-            username
-            <input
-              type="text"
-              value={username}
-              onChange={handleUsername}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            password
-            <input
-              type="password"
-              value={password}
-              onChange={handlePassword}
-            />
-          </label>
-        </div>
-        <button type="submit">login</button>
-      </form>
-    </>
-  )
-
-  const blogList = () => (
-    <div>
-      {blogs
-        .toSorted((a, b) => b.likes - a.likes)
-        .map(blog =>
-          <Blog
-            key={blog.id}
-            blog={blog}
-            handleLike={handleLike}
-            handleRemoveBlog={handleRemoveBlog}
-            canRemove={blog.user.username === user.username}
-          />
-        )
-      }
-    </div>
-  )
-
-  const handleCreateBlog = async (newBlog) => {
-    try {
-      const returnedBlog = await blogService.create(newBlog)
-      setBlogs(blogs.concat(returnedBlog))
-      createBlogRef.current.toggleVisibility()
-      notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
-    }
-    catch (error) {
-      console.error('failed to create blog', error)
-      notify('failed to create blog', 'error')
-    }
-  }
+  // const handleCreateBlog = async (newBlog) => {
+  //   try {
+  //     const returnedBlog = await blogService.create(newBlog)
+  //     setBlogs(blogs.concat(returnedBlog))
+  //     createBlogRef.current.toggleVisibility()
+  //     notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
+  //   }
+  //   catch (error) {
+  //     console.error('failed to create blog', error)
+  //     notify('failed to create blog', 'error')
+  //   }
+  // }
 
   const handleRemoveBlog = async (blog) => {
     const confirmation = confirm(`Remove blog ${blog.title} by ${blog.author}`)
@@ -160,23 +91,37 @@ const App = () => {
     }
   }
 
+  const padding = { paddingRight: 5 }
+
   return (
     <div>
+      <div>
+        <Link style={padding} to={'/'}>blogs</Link>
+        { user ? (
+          <>
+            <span style={padding}>{user.name} logged in</span>
+            <button type="button" onClick={handleLogout}>logout</button>
+          </>
+        ) : (
+          <Link style={padding} to={'/login'}>login</Link>
+        )}
+      </div>
+
       <Notification notification={notification} />
 
-      {user === null ? (
-        loginForm()
-      ) : (
-        <>
-          <h2>blogs</h2>
-          <p>{user.name} logged in</p>
-          <button type="button" onClick={handleLogout}>logout</button>
-          <Togglable buttonLabel='new blog' ref={createBlogRef}>
-            <BlogForm createBlog={handleCreateBlog}/>
-          </Togglable>
-          { blogList() }
-        </>
-      )}
+      <Routes>
+        <Route path='/' element={
+          <BlogList
+            blogs={blogs}
+            user={user}
+            handleLike={handleLike}
+            handleRemoveBlog={handleRemoveBlog}
+          />
+        }/>
+        <Route path='/login' element={
+          <LoginForm setUser={setUser} notify={notify}/>
+        }/>
+      </Routes>
     </div>
   )
 }
